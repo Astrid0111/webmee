@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ՀՀ Սահմանադրություն - Թեստ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --primary: #1a3a6e;
+    --primary-light: #2756a8;
+    --accent: #e8a020;
+    --bg: #f0f4fb;
+    --card: #ffffff;
+    --correct: #1a7a3a;
+    --correct-bg: #d4f5df;
+    --wrong: #b71c1c;
+    --wrong-bg: #fde8e8;
+    --neutral: #4a6fa5;
+    --neutral-bg: #e8eef8;
+    --text: #1a2640;
+    --subtext: #5a6a84;
+    --border: #d0daf0;
+    --shadow: 0 4px 24px rgba(26,58,110,0.10);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Armenian', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 22px 32px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 16px rgba(26,58,110,0.18);
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-title .flag {
+    font-size: 2rem;
+  }
+  .header-title h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .header-title p {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    height: 8px;
+    width: 180px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    font-size: 0.75rem;
+    text-align: right;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  /* ── TIMER ── */
+  #timer-display {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 50px;
+    padding: 6px 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #timer-display .timer-icon { font-size: 1rem; }
+  #timer-display.warning { background: rgba(255,80,0,0.3); border-color: #ff8c00; animation: pulse 0.8s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 780px;
+    margin: 32px auto;
+    padding: 0 16px 80px;
+  }
+
+  /* ── SCORE CARD ── */
+  #score-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    background: var(--card);
+    border-radius: 50px;
+    padding: 8px 22px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1.5px solid var(--border);
+  }
+  .score-pill.green { border-color: var(--correct); color: var(--correct); }
+  .score-pill.red   { border-color: var(--wrong);   color: var(--wrong);   }
+  .score-pill.blue  { border-color: var(--primary);  color: var(--primary); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 30px 28px 24px;
+    border: 1.5px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .q-num {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .q-text {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.6;
+    padding-top: 6px;
+  }
+
+  /* ── ANSWER BUTTONS ── */
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ans-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--neutral-bg);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    transition: all 0.22s ease;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+  .ans-btn:hover:not(:disabled) {
+    border-color: var(--primary-light);
+    background: #dce8ff;
+    transform: translateX(3px);
+    box-shadow: 0 2px 10px rgba(39,86,168,0.10);
+  }
+  .ans-btn:disabled { cursor: not-allowed; }
+  .ans-letter {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    flex-shrink: 0;
+  }
+
+  .ans-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .ans-btn.correct .ans-letter { background: var(--correct); }
+  .ans-btn.correct::after { content: " ✓"; font-weight:900; }
+
+  .ans-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .ans-btn.wrong .ans-letter { background: var(--wrong); }
+  .ans-btn.wrong::after { content: " ✗"; font-weight:900; }
+
+  .ans-btn.selected-neutral {
+    background: #e8d9ff;
+    border-color: #7c4dff;
+    color: #4a148c;
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); border-left: 4px solid var(--correct); }
+  .feedback.wrong   { background: var(--wrong-bg);   color: var(--wrong);   border-left: 4px solid var(--wrong);   }
+
+  /* ── CONTROL BUTTONS ── */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+    justify-content: flex-end;
+  }
+  .btn {
+    padding: 11px 24px;
+    border-radius: 50px;
+    border: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-next      { background: var(--primary); color: #fff; }
+  .btn-next:hover { background: var(--primary-light); }
+  .btn-show      { background: #ff8f00; color: #fff; }
+  .btn-restart   { background: #455a64; color: #fff; }
+  .btn-pdf       { background: var(--correct); color: #fff; }
+
+  .btn:disabled  { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* ── RESULTS SCREEN ── */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .result-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(26,58,110,0.30);
+  }
+  .result-circle .pct { font-size: 2.6rem; font-weight: 800; }
+  .result-circle .lbl { font-size: 0.85rem; opacity: 0.8; }
+  .result-title { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+  .result-sub   { font-size: 1rem; color: var(--subtext); margin-bottom: 30px; }
+  .result-stats {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .stat-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    min-width: 130px;
+  }
+  .stat-box .stat-num { font-size: 2rem; font-weight: 800; }
+  .stat-box .stat-lbl { font-size: 0.82rem; color: var(--subtext); }
+  .stat-box.c { border-color: var(--correct); }
+  .stat-box.c .stat-num { color: var(--correct); }
+  .stat-box.w { border-color: var(--wrong); }
+  .stat-box.w .stat-num { color: var(--wrong); }
+
+  /* wrong answers review */
+  #wrong-review {
+    margin-top: 30px;
+    text-align: left;
+  }
+  #wrong-review h3 {
+    font-size: 1.1rem;
+    color: var(--wrong);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--wrong-bg);
+  }
+  .review-item {
+    background: var(--card);
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .review-item .rq { font-weight: 600; font-size: 0.92rem; margin-bottom: 10px; color: var(--text); }
+  .review-item .ra { font-size: 0.88rem; padding: 6px 12px; border-radius: 6px; margin-bottom: 5px; }
+  .review-item .ra.your { background: var(--wrong-bg); color: var(--wrong); }
+  .review-item .ra.right { background: var(--correct-bg); color: var(--correct); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: block; }
+
+  /* ── LOADING SPLASH ── */
+  #splash {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #1a3a6e 0%, #2756a8 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #fff; z-index: 999;
+    transition: opacity 0.6s ease;
+  }
+  #splash .flag { font-size: 4rem; margin-bottom: 16px; }
+  #splash h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+  #splash p { font-size: 0.9rem; opacity: 0.75; margin-bottom: 28px; }
+  #splash .start-btn {
+    background: var(--accent);
+    color: #1a2640;
+    border: none;
+    padding: 14px 42px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232,160,32,0.4);
+    transition: all 0.2s;
+  }
+  #splash .start-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(232,160,32,0.5); }
+  #splash.hidden { opacity: 0; pointer-events: none; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #b0bfd8; border-radius: 10px; }
+
+  @media (max-width: 600px) {
+    header { flex-wrap: wrap; gap: 12px; padding: 16px; }
+    .progress-wrap { width: 140px; }
+    .q-card { padding: 20px 16px; }
+    .controls { justify-content: center; }
+    .btn { padding: 10px 18px; font-size: 0.82rem; }
+    main { margin: 16px auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="flag">🇦🇲</div>
+  <h2>ՀՀ Սահմանադրություն</h2>
+  <p>53 հարց • Ընտրիր ճիշտ պատասխանը</p>
+  <button class="start-btn" onclick="startQuiz()">▶ Սկսել Թեստը</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-title">
+    <span class="flag">🇦🇲</span>
+    <div>
+      <h1>ՀՀ Սահմանադրություն</h1>
+      <p>Սահմանադրական իրավունքի թեստ</p>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+    <div id="timer-display"><span class="timer-icon">⏱</span><span id="timer-val">00:00</span></div>
+    <div>
+      <div class="progress-wrap"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="prog-text">0 / 53</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SCORE BAR -->
+  <div id="score-bar" style="display:none">
+    <div class="score-pill blue">📋 <span id="sc-total">0</span> / 53 Հարց</div>
+    <div class="score-pill green">✅ Ճիշտ: <span id="sc-correct">0</span></div>
+    <div class="score-pill red">❌ Սխալ: <span id="sc-wrong">0</span></div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="q-card">
+      <div class="q-header">
+        <div class="q-num" id="q-num">1</div>
+        <div class="q-text" id="q-text"></div>
+      </div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-pdf"     onclick="downloadPDF()">📄 PDF</button>
+      <button class="btn btn-restart" onclick="confirmRestart()">🔄 Սկզբից</button>
+      <button class="btn btn-show"    id="btn-show" onclick="showAnswer()" disabled>👁 Ճիշտ Պատ.</button>
+      <button class="btn btn-next"    id="btn-next" onclick="nextQuestion()" disabled>Հաջորդ ➜</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-circle">
+      <div class="pct" id="res-pct">0%</div>
+      <div class="lbl">Արդյունք</div>
+    </div>
+    <h2 class="result-title" id="res-title">Հիանալի!</h2>
+    <p class="result-sub" id="res-sub"></p>
+    <div class="result-stats">
+      <div class="stat-box c"><div class="stat-num" id="rs-correct">0</div><div class="stat-lbl">✅ Ճիշտ</div></div>
+      <div class="stat-box w"><div class="stat-num" id="rs-wrong">0</div><div class="stat-lbl">❌ Սխալ</div></div>
+      <div class="stat-box"><div class="stat-num" id="rs-time">0:00</div><div class="stat-lbl">⏱ Ժամ.</div></div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:28px">
+      <button class="btn btn-restart" onclick="restartQuiz()">🔄 Նորից Սկսել</button>
+      <button class="btn btn-pdf"     onclick="downloadPDF()">📄 Ներբեռնել PDF</button>
+    </div>
+    <div id="wrong-review"></div>
+  </div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUIZ DATA
+// ═══════════════════════════════════════════════
+const questions = [
+  {
+    q: "Ինչպե՞ս է ժողովուրդն իր իշխանությունն իրականացնում ՀՀ-ում:",
+    a: [
+      "ազատ ընտրությունների, հանրաքվեների, ինչպես նաև Սահմանադրությամբ նախատեսված պետական և տեղական ինքնակառավարման մարմինների ու պաշտոնատար անձանց միջոցով",
+      "հանրահավաքների և խաղաղ ցույցերի միջոցով",
+      "ՀՀ կառավարության միջոցով",
+      "ՀՀ դատարանների միջոցով"
+    ],
+    c: 0
+  },
+  {
+    q: "Ո՞ր իրավական ակտերին պետք է համապատասխանեն օրենքները:",
+    a: [
+      "Սահմանադրությանը և օրենքներին",
+      "Սահմանադրական օրենքներին",
+      "Օրենքներին"
+    ],
+    c: 1
+  },
+  {
+    q: "Ո՞ր իրավական ակտերին պետք է համապատասխանեն ենթաօրենսդրական նորմատիվ իրավական ակտերը:",
+    a: [
+      "Սահմանադրությանը և այլ իրավական ակտերին",
+      "Սահմանադրությանը",
+      "Սահմանադրական օրենքներին և օրենքներին"
+    ],
+    c: 2
+  },
+  {
+    q: "Հայաստանի Հանրապետության վավերացած միջազգային պայմանագրերի և օրենքների նորմերի միջև հակասության դեպքում ո՞ր նորմերն են կիրառվում:",
+    a: [
+      "Միջազգային պայմանագրերի նորմերը",
+      "Սահմանադրական նորմերը",
+      "Սահմանադրական օրենքները և այլ իրավական ակտերը"
+    ],
+    c: 0
+  },
+  {
+    q: "Ե՞րբ են ուժի մեջ մտնում օրենքները և ենթաօրենսդրական նորմատիվ իրավական ակտերը:",
+    a: [
+      "հրապարակվելուց հետո՝ 10-օրյա ժամկետում",
+      "օրենքով սահմանված կարգով հրապարակվելուց հետո",
+      "հրապարակման հաջորդ օրը",
+      "ստորագրման պահից"
+    ],
+    c: 1
+  },
+  {
+    q: "ՀՀ Սահմանադրությանը և օրենքներին համապատասխան ինչպե՞ս է իրականացվում պետական իշխանությունը ՀՀ-ում:",
+    a: [
+      "պետական և տեղական ինքնակառավարման մարմինների բաժանման և հավասարակշռման հիման վրա",
+      "օրենսդիր, գործադիր և դատական իշխանությունների բաժանման և հավասարակշռման հիման վրա",
+      "կուսակցական, կառավարման և կրոնական իշխանությունների բաժանման և հավասարակշռման հիման վրա"
+    ],
+    c: 1
+  },
+  {
+    q: "Պետական և տեղական ինքնակառավարման մարմիններն ու պաշտոնատար անձինք իրավասու են կատարելու միայն այնպիսի գործողություններ, որոնց համար լիազորված են:",
+    a: [
+      "ՀՀ Ազգային ժողովի և ՀՀ կառավարության որոշումներով",
+      "ՀՀ Նախագահի հրամանագրերով",
+      "ՀՀ Սահմանադրությամբ կամ օրենքներով"
+    ],
+    c: 2
+  },
+  {
+    q: "Ինչպե՞ս են անցկացվում ՀՀ Ազգային ժողովի և համայնքների ավագանիների ընտրությունները, ինչպես նաև հանրաքվեները:",
+    a: [
+      "Ընտրությունների միջոցով, գաղտնի քվեարկությամբ",
+      "Ընդհանուր, հավասար, ազատ և ուղղակի ընտրական իրավունքի հիման վրա՝ գաղտնի քվեարկությամբ",
+      "Հավասար, ազատ և ուղղակի ընտրական իրավունքի հիման վրա՝ գաղտնի քվեարկությամբ"
+    ],
+    c: 1
+  },
+  {
+    q: "Նշվածներից ո՞վ է պարտավոր օրենքով սահմանված կարգով մասնակցել Հայաստանի Հանրապետության պաշտպանությանը:",
+    a: [
+      "Պարտադիր զինծառայողները",
+      "Յուրաքանչյուր ոք",
+      "Յուրաքանչյուր քաղաքացի"
+    ],
+    c: 2
+  },
+  {
+    q: "Նշվածներից ի՞նչն է երաշխավորվում Հայաստանի Հանրապետությունում:",
+    a: [
+      "Կրոնական կազմակերպությունների գործունեության ազատությունը",
+      "Կրոնական կազմակերպությունների գործունեության վերահսկողությունը",
+      "Կրոնական կազմակերպությունների գործունեության հսկողությունը"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞ր իրավական ակտով կարող են կարգավորվել Հայաստանի Հանրապետության և Հայաստանյաց առաքելական սուրբ եկեղեցու հարաբերությունները:",
+    a: [
+      "օրենքով և այլ իրավական ակտերով",
+      "օրենքով",
+      "ՀՀ միջազգային պայմանագրերով"
+    ],
+    c: 1
+  },
+  {
+    q: "Նշվածներից ո՞ր իրավական ակտով են սահմանվում Հայաստանի Հանրապետության դրոշի և զինանշանի մանրամասն նկարագրությունը:",
+    a: [
+      "Օրենքով",
+      "ՀՀ միջազգային պայմանագրերով",
+      "Այլ իրավական ակտերով"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞ր դեպքում անձն օրենքով սահմանված կարգով կարող է զրկվել անձնական ազատությունից:",
+    a: [
+      "Եթե անձը չի ենթարկվել դատարանի իրավաչափ կարգադրությանը",
+      "Անձի գործողությունները չեն համապատասխանում դատարանի ուժի մեջ մտած կարգադրության պահանջներին",
+      "Անձը ճանաչվել է անգործունակ"
+    ],
+    c: 0
+  },
+  {
+    q: "Անձնական ազատությունից զրկված անձը ե՞րբ է տեղեկացվում ազատությունից զրկվելու պատճառների, իսկ քրեական մեղադրանք ներկայացվելու դեպքում՝ նաև մեղադրանքի մասին:",
+    a: [
+      "Նույն օրը",
+      "Եռօրյա ժամկետում",
+      "Անհապաղ"
+    ],
+    c: 2
+  },
+  {
+    q: "Ո՞վ ունի նամակագրության, հեռախոսային խոսակցությունների և հաղորդակցության այլ ձևերի ազատության և գաղտնիության իրավունք:",
+    a: [
+      "ՀՀ քաղաքացիները և փախստականի կարգավիճակ ունեցող անձինք",
+      "միայն ՀՀ քաղաքացիները՝ անկախ բնակության վայրից",
+      "յուրաքանչյուր ոք"
+    ],
+    c: 2
+  },
+  {
+    q: "Ի՞նչ նպատակով կարող է օրենքով սահմանափակվել ամուսնանալու ազատությունը:",
+    a: [
+      "Առողջության և բարոյականության պաշտպանության նպատակով",
+      "Առողջության, բարոյականության, պետության պաշտպանության նպատակով",
+      "Առողջության պաշտպանության նպատակով"
+    ],
+    c: 0
+  },
+  {
+    q: "Ովքե՞ր ունեն իրենց ավանդույթների, կրոնի, լեզվի և մշակույթի պահպանման ու զարգացման իրավունք:",
+    a: [
+      "ազգային փոքրամասնություններին պատկանող անձինք",
+      "յուրաքանչյուր քաղաքացի",
+      "ՀՀ-ում փախստականի կարգավիճակ ունեցող անձինք",
+      "ՀՀ-ում բնակվող օտարերկրյա քաղաքացիները"
+    ],
+    c: 0
+  },
+  {
+    q: "Ի՞նչ հարցերում են ՀՀ զինված ուժերը պահպանում չեզոքություն:",
+    a: [
+      "սոցիալական",
+      "տնտեսական",
+      "քաղաքական"
+    ],
+    c: 2
+  },
+  {
+    q: "Նշվածներից ո՞վ է /ովքե՞ր են/ պարտավոր հոգ տանել իր /իրենց/ անաշխատունակ և կարիքավոր ծնողների մասին:",
+    a: [
+      "Պետությունը",
+      "Սոցիալական հաստատությունները",
+      "Չափահաս աշխատունակ անձինք"
+    ],
+    c: 2
+  },
+  {
+    q: "Նշվածներից ու՞մ /ո՞ր մարմնի/ հոգածության և պաշտպանության ներքո են առանց ծնողական խնամքի մնացած երեխաները:",
+    a: [
+      "Պետության",
+      "Սոցիալական հաստատությունների",
+      "Չափահաս աշխատունակ անձանց"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞վ ունի Հայաստանի Հանրապետության տարածքում ազատ տեղաշարժվելու և բնակավայր ընտրելու իրավունք:",
+    a: [
+      "Հայաստանի Հանրապետության տարածքում օրինական հիմքերով գտնվող յուրաքանչյուր ոք",
+      "Հայաստանի Հանրապետության քաղաքացիություն չունեցող յուրաքանչյուր ոք",
+      "Հայաստանի Հանրապետության տարածքում օրինական հիմքերով չգտնվող յուրաքանչյուր ոք"
+    ],
+    c: 0
+  },
+  {
+    q: "Հայաստանի Հանրապետության քաղաքացու ո՞ր իրավունքը սահմանափակման ենթակա չէ:",
+    a: [
+      "Հայաստանի Հանրապետություն մուտքի արտոնագիր ստանալու իրավունքը",
+      "Հայաստանի Հանրապետություն մուտք գործելու իրավունքը",
+      "Հայաստանի Հանրապետության տարածքում օրինական հիմքերով չգտնվելը"
+    ],
+    c: 1
+  },
+  {
+    q: "Ո՞ր իրավական ակտով սահմանված դեպքերում և ո՞ր իրավական ակտով կարող է կասեցվել կուսակցության գործունեությունը:",
+    a: [
+      "Օրենքով",
+      "Օրենքով սահմանված դեպքերում՝ ՀՀ սահմանադրական դատարանի որոշմամբ",
+      "ՀՀ Նախագահի հրամանագրով"
+    ],
+    c: 1
+  },
+  {
+    q: "Հայաստանի Հանրապետության քաղաքացին ինչի՞ց չի կարող զրկվել:",
+    a: [
+      "Հայաստանի Հանրապետությունում բնակություն հաստատելու իրավունքից",
+      "Քաղաքացիությունից",
+      "Հայաստանի Հանրապետությունում աշխատանքային գործունեություն ծավալելու իրավունքից"
+    ],
+    c: 1
+  },
+  {
+    q: "Ո՞վ ունի ՀՀ-ում քաղաքական ապաստան հայցելու իրավունք:",
+    a: [
+      "օտարերկրյա քաղաքացիները",
+      "քաղաքական հետապնդման ենթարկվող յուրաքանչյուր ոք",
+      "արտերկրում բնակվող ՀՀ քաղաքացիները"
+    ],
+    c: 1
+  },
+  {
+    q: "Նշվածներից ո՞վքեր չունեն ընտրելու և ընտրվելու, ինչպես նաև հանրաքվեին մասնակցելու իրավունք:",
+    a: [
+      "դիտավորությամբ կատարված ծանր հանցանքների համար դատարանի օրինական ուժի մեջ մտած դատավճռով դատապարտված և պատիժը կրող անձինք",
+      "դիտավորությամբ կատարված ծանր հանցանքների համար դատարանի օրինական ուժի մեջ մտած դատավճռի",
+      "դիտավորությամբ կատարված ծանր հանցանքների համար դատարանի օրինական ուժի մեջ մտած դատավճռով դատապարտված անձինք"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞վքեր չունեն ընտրելու և ընտրվելու, ինչպես նաև հանրաքվեին մասնակցելու իրավունք (2-րդ հարց):",
+    a: [
+      "դիվանագիտական անձնագիր ունեցող անձինք",
+      "դատարանի օրինական ուժի մեջ մտած վճռով անգործունակ ճանաչված անձինք",
+      "անաշխատունակ անձինք"
+    ],
+    c: 1
+  },
+  {
+    q: "Ի՞նչ նպատակով կարող է օրենքով սահմանափակվել տեղեկություններ ստանալու իրավունքը:",
+    a: [
+      "Հանրային շահերի պաշտպանության նպատակով",
+      "Հանրային շահերի կամ այլոց հիմնական իրավունքների պաշտպանության նպատակով",
+      "Հանրային շահերի կամ այլոց հիմնական իրավունքների և ազատությունների պաշտպանության նպատակով"
+    ],
+    c: 2
+  },
+  {
+    q: "Ի՞նչ իրավական ակտով են սահմանվում աշխատանքից ազատման հիմքերը:",
+    a: [
+      "օրենքով",
+      "ՀՀ Նախագահի հրամանագրով",
+      "ՀՀ կառավարության որոշմամբ",
+      "Ազգային ժողովի որոշմամբ"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞ր տարիքի երեխաներին է մշտական աշխատանքի ընդունելն արգելվում:",
+    a: [
+      "մինչև 18 տարեկան",
+      "մինչև 16 տարեկան",
+      "Սահմանափակում չկա"
+    ],
+    c: 1
+  },
+  {
+    q: "Հղիության և ծննդաբերության դեպքում ո՞վ ունի վճարովի արձակուրդի իրավունք:",
+    a: [
+      "յուրաքանչյուր կին",
+      "2 և ավել երեխա ունեցող յուրաքանչյուր կին",
+      "յուրաքանչյուր աշխատող կին"
+    ],
+    c: 2
+  },
+  {
+    q: "Ովքե՞ր չեն կարող լինել կուսակցության անդամ:",
+    a: [
+      "համայնքների ղեկավարները",
+      "դատավորները, դատախազները և քննիչները",
+      "ՀՀ Ազգային ժողովի պատգամավորները"
+    ],
+    c: 1
+  },
+  {
+    q: "Ո՞ր միջոցների հաշվին է օրենքով նախատեսված դեպքերում ցույց տրվում իրավաբանական օգնություն:",
+    a: [
+      "Պետական միջոցների հաշվին",
+      "Օրենքով չարգելված այլ միջոցներով",
+      "Մասնավոր հատվածի միջոցների հաշվին"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից ո՞վ ունի ներման ներառյալ նշանակված պատիժը մեղմացնելու խնդրանքի իրավունք:",
+    a: [
+      "Յուրաքանչյուր դատապարտյալ",
+      "Յուրաքանչյուր մեղադրյալ",
+      "Հետախուզման մեջ գտնվող անձինք"
+    ],
+    c: 0
+  },
+  {
+    q: "Ի՞նչ իրավական ակտով են սահմանվում հավաքների ազատության իրականացման և պաշտպանության պայմաններն ու կարգը:",
+    a: [
+      "օրենքով",
+      "Սահմանադրական դատարանի նախագահի որոշմամբ",
+      "ՀՀ կառավարության որոշմամբ",
+      "ՀՀ Նախագահի հրամանագրով"
+    ],
+    c: 0
+  },
+  {
+    q: "Կուսակցությունները տարեկան հաշվետվություններ են հրապարակում՝",
+    a: [
+      "միջազգային կազմակերպությունների հետ իրենց համագործակցության վերաբերյալ",
+      "իրենց ֆինանսական միջոցների աղբյուրների և ծախսերի, ինչպես նաև իրենց գույքի մասին",
+      "քաղաքացիների հետ կազմակերպված հանդիպումների վերաբերյալ"
+    ],
+    c: 1
+  },
+  {
+    q: "Ո՞ր մարմնի որոշմամբ կարող է խուզարկվել բնակարանը:",
+    a: [
+      "միայն դատարանի որոշմամբ՝ օրենքով սահմանված դեպքերում և կարգով",
+      "նախաքննության մարմնի որոշմամբ",
+      "ՀՀ սահմանադրական դատարանի որոշմամբ"
+    ],
+    c: 0
+  },
+  {
+    q: "Ո՞վ կարող է ընտրվել Ազգային ժողովի պատգամավոր:",
+    a: [
+      "քսանհինգ տարին լրացած և ընտրական իրավունք ունեցող յուրաքանչյուր ոք",
+      "քսանհինգ տարին լրացած, վերջին չորս տարում միայն ՀՀ քաղաքացի հանդիսացող, վերջին չորս տարում միայն ՀՀ-ում մշտապես բնակվող, ընտրական իրավունք ունեցող և հայերենին տիրապետող յուրաքանչյուր ոք",
+      "ՀՀ քաղաքացիություն ունեցող և ՀՀ-ում մշտապես բնակվող յուրաքանչյուր ոք",
+      "երեսունհինգ տարին լրացած յուրաքանչյուր ՀՀ քաղաքացի"
+    ],
+    c: 1
+  },
+  {
+    q: "Ազգային ժողովի ընտրության կամ հանրաքվեի օրը ովքե՞ր իրավունք ունեն ընտրելու և հանրաքվեին մասնակցելու:",
+    a: [
+      "յուրաքանչյուր ՀՀ քաղաքացի",
+      "ՀՀ-ում բնակվող յուրաքանչյուր ոք",
+      "տասնութ տարին լրացած յուրաքանչյուր ոք",
+      "տասնութ տարին լրացած ՀՀ քաղաքացիները"
+    ],
+    c: 3
+  },
+  {
+    q: "Նշվածներից ո՞ր իրավական ակտով են սահմանվում ՀՀ քաղաքացիության ձեռքբերման և դադարեցման հիմքերը:",
+    a: [
+      "օրենքով",
+      "Հանրապետության նախագահի հրամանագրով",
+      "ՀՀ կառավարության որոշմամբ",
+      "Ազգային ժողովի որոշմամբ"
+    ],
+    c: 0
+  },
+  {
+    q: "Անձի իրավական վիճակը վատթարացնող օրենքները և այլ իրավական ակտերը:",
+    a: [
+      "գործում են ստորագրման պահից",
+      "չունեն հետադարձ ուժ",
+      "գործում են հրապարակման պահից",
+      "ունեն հետադարձ ուժ"
+    ],
+    c: 1
+  },
+  {
+    q: "Ի՞նչ իրավական ակտով է սահմանվում նվազագույն աշխատավարձի չափը:",
+    a: [
+      "օրենքով",
+      "ՀՀ կառավարության որոշմամբ",
+      "ՀՀ աշխատանքի և սոցիալական հարցերի նախարարի հրամանով",
+      "ՀՀ աշխատանքային օրենսգրքով"
+    ],
+    c: 0
+  },
+  {
+    q: "Ո՞վ իրավունք ունի մուտք գործելու Հայաստանի Հանրապետություն:",
+    a: [
+      "յուրաքանչյուր քաղաքացի և ՀՀ-ում օրինական հիմքերով բնակվելու իրավունք ունեցող յուրաքանչյուր ոք",
+      "յուրաքանչյուր օտարերկրյա քաղաքացի",
+      "յուրաքանչյուր ոք"
+    ],
+    c: 0
+  },
+  {
+    q: "Պատգամավորների ձայների ի՞նչ հարաբերակցությամբ են ընդունվում սահմանադրական օրենքները:",
+    a: [
+      "Պատգամավորների ընդհանուր թվի ձայների առնվազն երեք երրորդով",
+      "Պատգամավորների ընդհանուր թվի ձայների առնվազն երեք հինգերորդով",
+      "Պատգամավորների ընդհանուր թվի ձայների առնվազն երկու երրորդով"
+    ],
+    c: 1
+  },
+  {
+    q: "Քանի՞ անդամից է կազմված Կենտրոնական ընտրական հանձնաժողովը:",
+    a: [
+      "առնվազն վեց անդամից",
+      "ոչ պակաս, քան յոթ անդամից",
+      "յոթ անդամից",
+      "ութ անդամից"
+    ],
+    c: 2
+  },
+  {
+    q: "Ո՞վ կարող է ընտրվել Կենտրոնական ընտրական հանձնաժողովի անդամ:",
+    a: [
+      "ընտրական իրավունք ունեցող յուրաքանչյուր ոք",
+      "յուրաքանչյուր ՀՀ քաղաքացի",
+      "բարձրագույն կրթություն ունեցող և 18 տարին լրացած յուրաքանչյուր ոք",
+      "բարձրագույն կրթություն ունեցող և պատգամավորին ներկայացվող պահանջներին համապատասխանող յուրաքանչյուր ոք"
+    ],
+    c: 3
+  },
+  {
+    q: "Ո՞վ է դադարեցնում Կենտրոնական ընտրական հանձնաժողովի անդամի լիազորությունները:",
+    a: [
+      "ՀՀ կառավարությունը",
+      "Հանրապետության նախագահը",
+      "Ազգային ժողովը՝ պատգամավորների ընդհանուր թվի ձայների առնվազն երեք հինգերորդով",
+      "Ազգային ժողովը՝ պատգամավորների ընդհանուր թվի ձայների առնվազն երկու երրորդով"
+    ],
+    c: 2
+  },
+  {
+    q: "Նշվածներից որն է տեղական ինքնակառավարման սահմանումը՝ ըստ ՀՀ Սահմանադրության 179-րդ հոդվածի:",
+    a: [
+      "Տեղական ինքնակառավարումը տեղական ինքնակառավարման մարմինների իրավունքն ու կարողությունն է՝ համայնքի բնակիչների շահերից ելնելով, Սահմանադրությանը և օրենքներին համապատասխան, սեփական պատասխանատվությամբ լուծելու տեղական նշանակության հանրային հարցերը",
+      "Տեղական ինքնակառավարումը համայնքի իրավունքն ու կարողությունն է",
+      "Տեղական ինքնակառավարումը համայնքի իրավունքն ու կարողությունն է՝ սեփական պատասխանատվությամբ բնակիչների բարօրության նպատակով օրենքներին համապատասխան լուծելու տեղական նշանակության հարցերը"
+    ],
+    c: 0
+  },
+  {
+    q: "Ի՞նչ իրավական կարգավիճակ ունի համայնքը:",
+    a: [
+      "Բնակրության հանրոյթ է, որը ունի լուծելու տեղական նշանակության հարցեր",
+      "Հանրային իրավունքի իրավաբանական անձ է",
+      "Իրավաբանական անձի կարգավիճակ չունեցող պետական կառավարչական հիմնարկ է"
+    ],
+    c: 1
+  },
+  {
+    q: "Պետական մարմինների լիազորությունների առավել արդյունավետ իրականացման նպատակով դրանք օրենքով ու՞մ /ո՞ր մարմիններին/ կարող են պատվիրակվել:",
+    a: [
+      "Պետական մարմիններին",
+      "ՀՀ կառավարությանը",
+      "Տեղական ինքնակառավարման մարմիններին"
+    ],
+    c: 2
+  },
+  {
+    q: "Նշվածներից որն է համայնքի ավագանու լիազորություններից:",
+    a: [
+      "Ընդունում է իրավական ակտեր",
+      "Օրենքով սահմանված կարգով ընդունել ենթաօրենսդրական նորմատիվ իրավական ակտեր, որոնք ենթակա են կատարման համայնքի տարածքում",
+      "Ընդունում է համայնքի տարածքում պարտադիր կատարման ենթակա իրավական ակտեր և հրամանագրեր"
+    ],
+    c: 1
+  },
+  {
+    q: "Համայնքի բնակիչները ինչպե՞ս կարող են անմիջականորեն մասնակցել համայնքի գործերի կառավարմանը:",
+    a: [
+      "Համայնքային նշանակության հանրային հարցերը տեղական հանրաքվեով լուծելու միջոցով",
+      "Ընտրությունների միջոցով",
+      "Համայնքի ղեկավարի ընտրությամբ"
+    ],
+    c: 0
+  },
+  {
+    q: "Նշվածներից որն է համայնքի ավագանու լիազորություններից (2-րդ հարց):",
+    a: [
+      "Լիազորության սահմաններում տնօրինում է համայնքի սեփականությունը",
+      "Օրենքով սահմանված կարգով տնօրինում է համայնքի սեփականությունը",
+      "Տնօրինում է համայնքի սեփականությունը"
+    ],
+    c: 1
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let current = 0;
+let score   = 0;
+let wrongList = [];
+let userAnswers = new Array(questions.length).fill(null);
+let answered = false;
+let timerInterval = null;
+let seconds = 0;
+let quizStarted = false;
+
+const letters = ['Ա','Բ','Գ','Դ'];
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+function startQuiz() {
+  document.getElementById('splash').classList.add('hidden');
+  setTimeout(() => document.getElementById('splash').style.display='none', 700);
+  document.getElementById('score-bar').style.display = 'flex';
+  quizStarted = true;
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-num').textContent  = current + 1;
+  document.getElementById('q-text').textContent = 'Հ' + (current+1) + '. ' + q.q;
+
+  const container = document.getElementById('answers');
+  container.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.disabled  = false;
+    btn.innerHTML = `<span class="ans-letter">${letters[i]||i+1}</span>${ans}`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    // if already answered (back navigation not needed but just in case)
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('btn-show').disabled = false;
+  answered = false;
+
+  updateProgress();
+  updateScoreBar();
+}
+
+// ═══════════════════════════════════════════════
+//  SELECT ANSWER
+// ═══════════════════════════════════════════════
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.ans-btn');
+  userAnswers[current] = idx;
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.c) {
+      b.classList.add('correct');
+    } else if (i === idx) {
+      b.classList.add('wrong');
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.c) {
+    score++;
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Ճիշտ է! Հիանալի պատասխան։';
+  } else {
+    if (!wrongList.find(w=>w.idx===current)) wrongList.push({ idx: current, userAns: idx });
+    fb.className = 'feedback wrong';
+    fb.textContent = '❌ Սխալ! Ճիշտ պատասխանն է՝ «' + questions[current].a[q.c] + '»';
+  }
+  fb.style.display = 'block';
+
+  document.getElementById('btn-next').disabled = false;
+  document.getElementById('btn-show').disabled = true;
+  updateScoreBar();
+}
+
+// ═══════════════════════════════════════════════
+//  SHOW ANSWER
+// ═══════════════════════════════════════════════
+function showAnswer() {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.c) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback correct';
+  fb.textContent = '👁 Ճիշտ պատասխանն է՝ «' + q.a[q.c] + '»';
+  fb.style.display = 'block';
+  document.getElementById('btn-next').disabled = false;
+  document.getElementById('btn-show').disabled = true;
+  if (!wrongList.find(w=>w.idx===current)) wrongList.push({ idx: current, userAns: null });
+}
+
+// ═══════════════════════════════════════════════
+//  NEXT
+// ═══════════════════════════════════════════════
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  PROGRESS & SCORE
+// ═══════════════════════════════════════════════
+function updateProgress() {
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = current + ' / ' + questions.length;
+}
+function updateScoreBar() {
+  const answered2 = userAnswers.filter(x=>x!==null).length;
+  document.getElementById('sc-total').textContent   = answered2;
+  document.getElementById('sc-correct').textContent = score;
+  document.getElementById('sc-wrong').textContent   = answered2 - score;
+}
+
+// ═══════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════
+function startTimer() {
+  seconds = 0;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    document.getElementById('timer-val').textContent = m+':'+s;
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); }
+function formatTime(sec) {
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return m+'ր '+s+'վ';
+}
+
+// ═══════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════
+function showResults() {
+  stopTimer();
+  document.getElementById('quiz-screen').style.display   = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-text').textContent = questions.length + ' / ' + questions.length;
+
+  const pct    = Math.round((score / questions.length) * 100);
+  const wrong2 = questions.length - score;
+
+  document.getElementById('res-pct').textContent     = pct + '%';
+  document.getElementById('rs-correct').textContent  = score;
+  document.getElementById('rs-wrong').textContent    = wrong2;
+  document.getElementById('rs-time').textContent     = formatTime(seconds);
+
+  let title = '🥇 Գերազանց!';
+  if (pct < 90) title = '🥈 Շատ Լավ!';
+  if (pct < 75) title = '👍 Լավ!';
+  if (pct < 60) title = '📚 Փորձիր Կրկին';
+  if (pct < 40) title = '💪 Ուսումնասիրիր!';
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent   = `Դուք ճիշտ եք պատասխանել ${score} հարցի՝ ընդամենը ${questions.length} հարցից (${pct}%) — ${formatTime(seconds)}`;
+
+  // Wrong answers review
+  const wr = document.getElementById('wrong-review');
+  if (wrongList.length === 0) {
+    wr.innerHTML = '<p style="text-align:center;color:var(--correct);font-weight:700;font-size:1.1rem">🎉 Բոլոր հարցերին ճիշտ պատասխանել եք!</p>';
+    return;
+  }
+  let html = `<h3>❌ Սխալ Պատասխաններ (${wrongList.length})</h3>`;
+  wrongList.forEach(w => {
+    const q = questions[w.idx];
+    html += `<div class="review-item">
+      <div class="rq">Հ${w.idx+1}. ${q.q}</div>`;
+    if (w.userAns !== null) {
+      html += `<div class="ra your">✗ Ձեր պատ.՝ ${q.a[w.userAns]}</div>`;
+    }
+    html += `<div class="ra right">✓ Ճիշտ պատ.՝ ${q.a[q.c]}</div>
+    </div>`;
+  });
+  wr.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  RESTART
+// ═══════════════════════════════════════════════
+function confirmRestart() {
+  if (confirm('Վստա՞հ եք, որ ցանկանում եք սկսել նորից:')) restartQuiz();
+}
+function restartQuiz() {
+  current     = 0;
+  score       = 0;
+  wrongList   = [];
+  userAnswers = new Array(questions.length).fill(null);
+  answered    = false;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display   = 'block';
+  startTimer();
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════════
+//  PDF DOWNLOAD  (pure JS — no external lib needed)
+// ═══════════════════════════════════════════════
+function downloadPDF() {
+  // We'll build an HTML page and open print dialog
+  let rows = '';
+  questions.forEach((q, qi) => {
+    const ua = userAnswers[qi];
+    rows += `<div class="pq">
+      <div class="pq-title">Հ${qi+1}. ${q.q}</div>`;
+    q.a.forEach((ans, ai) => {
+      let cls = '';
+      if (ai === q.c) cls = 'correct';
+      else if (ua !== null && ai === ua && ua !== q.c) cls = 'wrong';
+      rows += `<div class="pa ${cls}">${letters[ai]||ai+1}) ${ans}</div>`;
+    });
+    rows += `</div>`;
+  });
+
+  const total = userAnswers.filter(x=>x!==null).length;
+  const pct   = total > 0 ? Math.round((score/total)*100) : 0;
+
+  const html = `<!DOCTYPE html><html lang="hy"><head><meta charset="UTF-8">
+  <title>ՀՀ Սահմանադրություն - Թեստ Արդյունքներ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;700&display=swap');
+    body{font-family:'Noto Sans Armenian',sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#1a2640;font-size:13px}
+    h1{text-align:center;color:#1a3a6e;font-size:18px;border-bottom:3px solid #1a3a6e;padding-bottom:8px;margin-bottom:6px}
+    .meta{text-align:center;color:#5a6a84;margin-bottom:20px;font-size:12px}
+    .stats{display:flex;gap:16px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+    .stat{background:#f0f4fb;border-radius:8px;padding:10px 20px;text-align:center;border:1.5px solid #d0daf0}
+    .stat .n{font-size:1.4rem;font-weight:700;color:#1a3a6e}
+    .stat .l{font-size:11px;color:#5a6a84}
+    .pq{margin-bottom:14px;padding:12px;border-radius:8px;border:1.5px solid #d0daf0;break-inside:avoid}
+    .pq-title{font-weight:700;margin-bottom:8px;font-size:12.5px}
+    .pa{padding:5px 10px;border-radius:5px;margin-bottom:4px;font-size:12px}
+    .pa.correct{background:#d4f5df;color:#1a7a3a;font-weight:700}
+    .pa.wrong{background:#fde8e8;color:#b71c1c;font-weight:700}
+    @media print{body{padding:10px}.pq{page-break-inside:avoid}}
+  </style></head><body>
+  <h1>🇦🇲 ՀՀ Սահմանադրություն — Թեստ</h1>
+  <div class="meta">Արդյունքների Ամփոփում • Ամսաթիվ: ${new Date().toLocaleDateString('hy-AM')}</div>
+  <div class="stats">
+    <div class="stat"><div class="n">${total}/${questions.length}</div><div class="l">Հարց</div></div>
+    <div class="stat"><div class="n" style="color:#1a7a3a">${score}</div><div class="l">✅ Ճիշտ</div></div>
+    <div class="stat"><div class="n" style="color:#b71c1c">${total-score}</div><div class="l">❌ Սխալ</div></div>
+    <div class="stat"><div class="n">${pct}%</div><div class="l">Արդյունք</div></div>
+    <div class="stat"><div class="n">${formatTime(seconds)}</div><div class="l">⏱ Ժամ.</div></div>
+  </div>
+  ${rows}
+  <div style="text-align:center;margin-top:20px;font-size:11px;color:#888">Ստեղծված է ՀՀ Սահմանադրության թեստի հատուկ հարթակի միջոցով</div>
+  </body></html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 600);
+}
+</script>
+</body>
+</html>
